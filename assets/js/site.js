@@ -379,3 +379,13 @@
     });
   }
 })();
+/* Lien « Projet client » dans le menu et le pied de page */
+(function () {
+  var mk = function (cls) { var a = document.createElement("a"); a.href = "/projet-client/"; a.className = cls; a.textContent = "Projet client"; return a; };
+  var contact = document.querySelector(".nav-right .nav-link[href='/#contact']");
+  if (contact) contact.insertAdjacentElement("afterend", mk("nav-link"));
+  var mp = document.querySelector(".mobile-panel a[href='/#contact']");
+  if (mp) mp.insertAdjacentElement("afterend", mk(""));
+  var fn = document.querySelector(".footer nav a[href='/#contact']");
+  if (fn) fn.insertAdjacentElement("afterend", mk(""));
+})();
