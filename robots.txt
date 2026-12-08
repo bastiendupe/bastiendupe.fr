@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /atelier-a2308e45/
+Disallow: /espace-client/
+Disallow: /projet-client/
+Sitemap: https://bastiendupe.fr/sitemap.xml
