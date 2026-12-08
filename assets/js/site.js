@@ -110,29 +110,24 @@
   /* ---------------- Navigation ---------------- */
   var nav = $(".nav");
   if (nav) {
-    var menu = $(".nav-menu", nav), burger = $(".burger", nav);
-    if (menu) {
-      var tgl = $("button", menu);
-      tgl.addEventListener("click", function (e) {
-        e.stopPropagation();
-        var open = !menu.classList.contains("open");
-        menu.classList.toggle("open", open); tgl.setAttribute("aria-expanded", String(open));
-      });
-    }
-    if (burger) burger.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var open = !nav.classList.contains("mobile-open");
-      nav.classList.toggle("mobile-open", open);
-      burger.setAttribute("aria-expanded", String(open));
-      burger.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
-    });
-    var close = function () {
-      if (menu) { menu.classList.remove("open"); $("button", menu).setAttribute("aria-expanded", "false"); }
-      nav.classList.remove("mobile-open"); if (burger) burger.setAttribute("aria-expanded", "false");
+    var pm = $(".pm", nav), pmBtn = pm && $(".pm-btn", pm), burger = $(".burger", nav), hoverT = 0;
+    var setPm = function (open) { if (!pm) return; pm.classList.toggle("open", open); pmBtn.setAttribute("aria-expanded", String(open)); };
+    var setMob = function (open) {
+      nav.classList.toggle("open", open);
+      if (burger) { burger.setAttribute("aria-expanded", String(open)); burger.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu"); }
     };
-    doc.addEventListener("click", function (e) { if (!e.target.closest(".nav-drop") && !e.target.closest(".mobile-panel")) close(); });
-    $$(".nav-drop a, .mobile-panel a").forEach(function (a) { a.addEventListener("click", close); });
-    doc.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    if (pm) {
+      var canHover = win.matchMedia && win.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      pmBtn.addEventListener("click", function (e) { e.stopPropagation(); setPm(!pm.classList.contains("open")); });
+      if (canHover) {
+        pm.addEventListener("mouseenter", function () { clearTimeout(hoverT); setPm(true); });
+        pm.addEventListener("mouseleave", function () { clearTimeout(hoverT); hoverT = setTimeout(function () { setPm(false); }, 180); });
+      }
+    }
+    if (burger) burger.addEventListener("click", function (e) { e.stopPropagation(); setMob(!nav.classList.contains("open")); });
+    doc.addEventListener("click", function (e) { if (!e.target.closest(".pm-menu")) setPm(false); if (!e.target.closest(".nav-pill")) setMob(false); });
+    $$(".pm-menu a, .mob a", nav).forEach(function (a) { a.addEventListener("click", function () { setPm(false); setMob(false); }); });
+    doc.addEventListener("keydown", function (e) { if (e.key === "Escape") { setPm(false); setMob(false); } });
   }
 
   /* ---------------- Écran de chargement (une fois par visite) ---------------- */
@@ -378,14 +373,4 @@
       reco.appendChild(n);
     });
   }
-})();
-/* Lien « Projet client » dans le menu et le pied de page */
-(function () {
-  var mk = function (cls) { var a = document.createElement("a"); a.href = "/projet-client/"; a.className = cls; a.textContent = "Projet client"; return a; };
-  var contact = document.querySelector(".nav-right .nav-link[href='/#contact']");
-  if (contact) contact.insertAdjacentElement("afterend", mk("nav-link"));
-  var mp = document.querySelector(".mobile-panel a[href='/#contact']");
-  if (mp) mp.insertAdjacentElement("afterend", mk(""));
-  var fn = document.querySelector(".footer nav a[href='/#contact']");
-  if (fn) fn.insertAdjacentElement("afterend", mk(""));
 })();
